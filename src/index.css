@@ -1,0 +1,938 @@
+:root {
+  --bg: #060606;
+  --bg-card: #0a0a0a;
+  --text-primary: #F5F5F7;
+  --text-secondary: #a1a1a6;
+  --accent: #8b5cf6;
+  --accent-glow: rgba(139, 92, 246, 0.35);
+
+  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  width: 100%;
+}
+
+::selection {
+  background-color: var(--accent-glow);
+  color: var(--accent);
+}
+
+
+/* Hide Default Cursor on Desktop to support custom GSAP Cursor */
+@media (hover: hover) and (pointer: fine) {
+
+  body,
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    cursor: none !important;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Global Typography Elements */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+p {
+  color: var(--text-secondary);
+}
+
+/* Swiss Layout / Editorial Utility Classes */
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Common Custom Helper Utilities */
+.fixed {
+  position: fixed;
+}
+
+.absolute {
+  position: absolute;
+}
+
+.relative {
+  position: relative;
+}
+
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.top-0 {
+  top: 0;
+}
+
+.left-0 {
+  left: 0;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.z-bg {
+  z-index: 0;
+}
+
+.z-content {
+  z-index: 10;
+}
+
+.z-header {
+  z-index: 20;
+}
+
+.z-ring {
+  z-index: 9998;
+}
+
+.z-dot {
+  z-index: 9999;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.w-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.w-ring {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.bg-white {
+  background-color: #fff;
+}
+
+.bg-black {
+  background-color: #000;
+}
+
+.rounded-full {
+  border-radius: 9999px;
+}
+
+.mix-blend-difference {
+  mix-blend-mode: difference;
+}
+
+.border {
+  border-width: 1px;
+}
+
+/* Borders */
+.border-white-5 {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.border-white-10 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.border-white-20 {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.border-white-60 {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.border-accent {
+  border-color: var(--accent);
+}
+
+.border-accent-10 {
+  border-color: rgba(139, 92, 246, 0.1);
+}
+
+.border-accent-20 {
+  border-color: rgba(139, 92, 246, 0.2);
+}
+
+.border-accent-30 {
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.border-b {
+  border-bottom-width: 1px;
+}
+
+.border-t {
+  border-top-width: 1px;
+}
+
+.border-r {
+  border-right-width: 1px;
+}
+
+.border-l {
+  border-left-width: 1px;
+}
+
+.border-l-2 {
+  border-left-width: 2px;
+}
+
+/* Flex & Grid layouts */
+.block {
+  display: block;
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-start {
+  justify-content: flex-start;
+}
+
+.grid {
+  display: grid;
+}
+
+.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+.flex-grow {
+  flex-grow: 1;
+}
+
+.h-fit {
+  height: fit-content;
+}
+
+.self-start {
+  align-self: flex-start;
+}
+
+/* Font size utils */
+.text-tiny {
+  font-size: 8px;
+}
+
+.text-caption {
+  font-size: 10px;
+}
+
+.text-mono-sm {
+  font-size: 11px;
+}
+
+.text-mono-md {
+  font-size: 9px;
+}
+
+.text-xs {
+  font-size: 0.75rem;
+}
+
+.text-sm {
+  font-size: 0.875rem;
+}
+
+.text-base {
+  font-size: 1rem;
+}
+
+.text-lg {
+  font-size: 1.125rem;
+}
+
+.text-xl {
+  font-size: 1.25rem;
+}
+
+.text-2xl {
+  font-size: 1.5rem;
+}
+
+.text-4xl {
+  font-size: 2.25rem;
+}
+
+.text-5xl {
+  font-size: 3rem;
+}
+
+.text-7xl {
+  font-size: 4.5rem;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.font-black {
+  font-weight: 900;
+}
+
+.tracking-widest {
+  letter-spacing: 0.1em;
+}
+
+.tracking-tighter {
+  letter-spacing: -0.05em;
+}
+
+.tracking-tight {
+  letter-spacing: -0.025em;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.opacity-75 {
+  opacity: 0.75;
+}
+
+.opacity-90 {
+  opacity: 0.9;
+}
+
+.opacity-50 {
+  opacity: 0.5;
+}
+
+/* Custom heights & widths */
+.w-line {
+  width: 1px;
+}
+
+.h-graphic-sm {
+  height: 300px;
+}
+
+.h-graphic-lg {
+  height: 450px;
+}
+
+.h-half-vh {
+  height: 50vh;
+}
+
+.w-sixty-vw {
+  width: 60vw;
+}
+
+.w-viewport {
+  width: 100vw;
+}
+
+/* Custom Backgrounds & Gradients */
+.bg-radial-glow {
+  background: radial-gradient(circle at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+}
+
+.bg-dark-1 {
+  background-color: #0a0a0a;
+}
+
+.bg-dark-2 {
+  background-color: #040404;
+}
+
+.bg-dark-2-80 {
+  background-color: rgba(16, 16, 18, 0.8);
+}
+
+.bg-dark-3 {
+  background-color: #060606;
+}
+
+.bg-accent-10 {
+  background-color: rgba(139, 92, 246, 0.1);
+}
+
+.bg-white-5 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.bg-white-10 {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.from-accent-5 {
+  --tw-gradient-from: rgba(139, 92, 246, 0.05);
+}
+
+/* Spacing Padding */
+.p-6 {
+  padding: 1.5rem;
+}
+
+.p-8 {
+  padding: 2rem;
+}
+
+.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.py-6 {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.px-12 {
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
+
+.py-8 {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.px-16 {
+  padding-left: 4rem;
+  padding-right: 4rem;
+}
+
+.py-16 {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.py-24 {
+  padding-top: 6rem;
+  padding-bottom: 6rem;
+}
+
+.py-36 {
+  padding-top: 9rem;
+  padding-bottom: 9rem;
+}
+
+.py-5 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.pl-6 {
+  padding-left: 1.5rem;
+}
+
+.pl-10 {
+  padding-left: 2.5rem;
+}
+
+.pl-12 {
+  padding-left: 3rem;
+}
+
+/* Spacing Margins */
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.mt-6 {
+  margin-top: 1.5rem;
+}
+
+.mt-12 {
+  margin-top: 3rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.mb-6 {
+  margin-bottom: 1.5rem;
+}
+
+.mb-16 {
+  margin-bottom: 4rem;
+}
+
+.mb-20 {
+  margin-bottom: 5rem;
+}
+
+/* Gap values */
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.gap-3 {
+  gap: 0.75rem;
+}
+
+.gap-4 {
+  gap: 1rem;
+}
+
+.gap-6 {
+  gap: 1.5rem;
+}
+
+.gap-8 {
+  gap: 2rem;
+}
+
+.gap-12 {
+  gap: 3rem;
+}
+
+.gap-16 {
+  gap: 4rem;
+}
+
+.gap-20 {
+  gap: 5rem;
+}
+
+/* Grid columns & templates */
+.grid-cols-12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.col-span-12 {
+  grid-column: span 12 / span 12;
+}
+
+.max-w-sm {
+  max-w: 24rem;
+}
+
+.max-w-4xl {
+  max-w: 56rem;
+}
+
+.max-w-5xl {
+  max-w: 64rem;
+}
+
+.max-w-7xl {
+  max-w: 80rem;
+}
+
+.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Massive Typography Scale */
+.text-massive-1 {
+  font-size: 12vw;
+}
+
+.text-massive-2 {
+  font-size: 8vw;
+}
+
+.text-massive-3 {
+  font-size: 9.5vw;
+}
+
+.text-massive-4 {
+  font-size: 5vw;
+}
+
+.text-massive-5 {
+  font-size: 3.5vw;
+}
+
+.text-massive-6 {
+  font-size: 6vw;
+}
+
+.text-massive-7 {
+  font-size: 4vw;
+}
+
+.text-massive-8 {
+  font-size: 7vw;
+}
+
+/* Reveal text animations */
+.py-text-reveal {
+  padding-top: 0.1em;
+  padding-bottom: 0.1em;
+}
+
+.my-text-reveal-neg {
+  margin-top: -0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* Responsive styles */
+@media (min-width: 768px) {
+  .md\:flex-row {
+    flex-direction: row;
+  }
+
+  .md\:h-screen {
+    height: 100vh;
+  }
+
+  .md\:w-max {
+    width: max-content;
+  }
+
+  .md\:w-sixty-vw {
+    width: 60vw;
+  }
+
+  .md\:w-viewport {
+    width: 100vw;
+  }
+
+  .md\:h-full {
+    height: 100%;
+  }
+
+  .md\:px-20 {
+    padding-left: 5rem;
+    padding-right: 5rem;
+  }
+
+  .md\:p-20 {
+    padding: 5rem;
+  }
+
+  .md\:grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .md\:col-span-6 {
+    grid-column: span 6 / span 6;
+  }
+
+  .md\:col-span-5 {
+    grid-column: span 5 / span 5;
+  }
+
+  .md\:col-span-7 {
+    grid-column: span 7 / span 7;
+  }
+
+  .md\:h-graphic-lg {
+    height: 450px;
+  }
+
+  .md\:order-last {
+    order: 9999;
+  }
+
+  .md\:text-right {
+    text-align: right;
+  }
+
+  .md\:items-end {
+    align-items: flex-end;
+  }
+
+  .md\:ml-auto {
+    margin-left: auto;
+  }
+
+  .md\:mr-auto {
+    margin-right: auto;
+  }
+
+  .md\:pl-10 {
+    padding-left: 2.5rem;
+  }
+
+  .md\:pl-0 {
+    padding-left: 0;
+  }
+
+  .md\:text-left {
+    text-align: left;
+  }
+
+  .md\:items-start {
+    align-items: flex-start;
+  }
+
+  .md\:w-fortyfive-percent {
+    width: 45%;
+  }
+
+  .md\:block {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lg\:gap-8 {
+    gap: 2rem;
+  }
+}
+
+/* Animations */
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+
+.animate-ping {
+  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .5;
+  }
+}
+
+@keyframes bounce {
+
+  0%,
+  100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes ping {
+
+  75%,
+  100% {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+
+/* Lenis Smooth Scroll Overrides */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overflow: clip;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Responsive Timeline Helpers */
+.timeline-track {
+  left: 20px;
+}
+
+.timeline-icon {
+  left: 20px;
+}
+
+.timeline-bullet {
+  left: -31px;
+}
+
+@media (min-width: 768px) {
+  .timeline-track {
+    left: 50%;
+  }
+
+  .timeline-icon {
+    left: 50%;
+  }
+
+  .timeline-bullet {
+    left: -47px;
+  }
+}
+
+/* Tech Badge Hover Glows */
+.tech-badge {
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tech-badge:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 15px var(--accent-glow) !important;
+}
+
+
+/* Footer Interaction Overrides */
+.email-btn {
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.email-btn:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+.social-link {
+  transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+
+.social-link:hover {
+  border-color: var(--text-primary) !important;
+  color: var(--text-primary) !important;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Show native cursor and hide custom cursor when contact modals are open */
+body.modal-open,
+body.modal-open *,
+body.modal-open button,
+body.modal-open a,
+body.modal-open input,
+body.modal-open select,
+body.modal-open textarea {
+  cursor: auto !important;
+}
+
+body.modal-open .w-dot,
+body.modal-open .w-ring {
+  display: none !important;
+}
