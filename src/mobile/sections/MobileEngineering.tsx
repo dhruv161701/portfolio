@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Cpu } from 'lucide-react';
+import { apiUrl } from '../../config/api';
 
 interface Tech {
   id?: string;
@@ -26,7 +27,7 @@ export default function MobileEngineering() {
   const [techs, setTechs] = useState<Tech[]>(defaultTechs);
 
   useEffect(() => {
-    fetch('/api/technologies')
+    fetch(apiUrl('/api/technologies'))
       .then(res => res.ok ? res.json() : defaultTechs)
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {

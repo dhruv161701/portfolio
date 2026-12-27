@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Globe, Download, ExternalLink } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,7 +23,7 @@ export default function LiveApps() {
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    fetch('/api/live-apps')
+    fetch(apiUrl('/api/live-apps'))
       .then(r => r.json())
       .then(d => { setApps(Array.isArray(d) ? d : []); setLoading(false); })
       .catch(() => setLoading(false));

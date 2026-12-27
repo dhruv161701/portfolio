@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { FileText, Mail, Phone, Copy, Check, X } from 'lucide-react';
 import ParticlesBg from '../components/ParticlesBg';
 import Magnetic from '../components/Magnetic';
+import { apiUrl } from '../config/api';
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
@@ -31,7 +32,7 @@ export default function Footer() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    fetch('/api/socials')
+    fetch(apiUrl('/api/socials'))
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) setSocials(d);

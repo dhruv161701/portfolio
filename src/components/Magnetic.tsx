@@ -1,8 +1,8 @@
-import { useEffect, useRef, ReactElement, cloneElement } from 'react';
+import { useEffect, useRef, ReactElement, cloneElement, Ref } from 'react';
 import gsap from 'gsap';
 
 interface MagneticProps {
-  children: ReactElement;
+  children: ReactElement<{ ref?: Ref<HTMLElement>; 'data-cursor'?: string }>;
   range?: number;
   strength?: number;
 }

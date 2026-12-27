@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import FluidSphere from '../components/FluidSphere';
 import Magnetic from '../components/Magnetic';
 import heroPhoto from '../assets/hero_photo.png';
+import { apiUrl } from '../config/api';
 
 export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -11,8 +12,13 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
   const subtitleRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const onLoadedRef = useRef(onLoaded);
   const [progress, setProgress] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    onLoadedRef.current = onLoaded;
+  }, [onLoaded]);
 
   // Real Data Preloader
   useEffect(() => {
@@ -41,7 +47,7 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
         onComplete: () => {
           if (isMounted) {
             setIsLoaded(true);
-            if (onLoaded) onLoaded();
+            if (onLoadedRef.current) onLoadedRef.current();
           }
         },
       });
@@ -115,7 +121,7 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
     tasks.push(imageTask);
 
     // Task B: Projects Section Data
-    const projectsTask = fetch('/api/projects')
+    const projectsTask = fetch(apiUrl('/api/projects'))
       .catch(() => {})
       .then(() => {
         currentTarget = Math.max(currentTarget, 55);
@@ -124,7 +130,7 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
     tasks.push(projectsTask);
 
     // Task C: Live Apps Section Data
-    const liveAppsTask = fetch('/api/live-apps')
+    const liveAppsTask = fetch(apiUrl('/api/live-apps'))
       .catch(() => {})
       .then(() => {
         currentTarget = Math.max(currentTarget, 70);
@@ -134,8 +140,8 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
 
     // Task D: About Section Metrics & Milestones
     const statsTask = Promise.allSettled([
-      fetch('/api/stats').catch(() => {}),
-      fetch('/api/milestones').catch(() => {}),
+      fetch(apiUrl('/api/stats')).catch(() => {}),
+      fetch(apiUrl('/api/milestones')).catch(() => {}),
     ]).then(() => {
       currentTarget = Math.max(currentTarget, 85);
       animateToTarget(currentTarget, 0.4);
@@ -144,8 +150,8 @@ export default function Hero({ onLoaded }: { onLoaded?: () => void }) {
 
     // Task E: Engineering Stack & Footer Socials
     const techTask = Promise.allSettled([
-      fetch('/api/technologies').catch(() => {}),
-      fetch('/api/socials').catch(() => {}),
+      fetch(apiUrl('/api/technologies')).catch(() => {}),
+      fetch(apiUrl('/api/socials')).catch(() => {}),
     ]).then(() => {
       currentTarget = Math.max(currentTarget, 95);
       animateToTarget(currentTarget, 0.4);

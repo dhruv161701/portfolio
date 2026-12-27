@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Mail, Phone, FileText, Copy, Check, Send } from 'lucide-react';
+import { apiUrl } from '../../config/api';
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -26,7 +27,7 @@ export default function MobileFooter() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/socials')
+    fetch(apiUrl('/api/socials'))
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) setSocials(d); })
       .catch(() => {});

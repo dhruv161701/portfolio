@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Globe, Smartphone, ExternalLink, Download } from 'lucide-react';
 import { parseTechStack } from '../utils/parseTechStack';
+import { apiUrl } from '../../config/api';
 
 interface LiveApp {
   id: string;
@@ -16,7 +17,7 @@ export default function MobileLiveApps() {
   const [apps, setApps] = useState<LiveApp[]>([]);
 
   useEffect(() => {
-    fetch('/api/live-apps')
+    fetch(apiUrl('/api/live-apps'))
       .then(r => r.ok ? r.json() : [])
       .then(d => setApps(Array.isArray(d) ? d : []))
       .catch(() => setApps([]));

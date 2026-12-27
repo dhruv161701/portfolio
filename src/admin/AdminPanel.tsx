@@ -4,6 +4,7 @@ import {
   X, CheckCircle, AlertTriangle, Calendar, Cpu, Eye, Star,
   BookOpen, Download, Globe, Smartphone
 } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 export default function AdminPanel() {
   const [token, setToken] = useState<string | null>(localStorage.getItem('admin_token'));
@@ -89,7 +90,7 @@ export default function AdminPanel() {
   // Verify auth on mount
   useEffect(() => {
     if (token) {
-      fetch('/api/auth/verify', {
+      fetch(apiUrl('/api/auth/verify'), {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       .then(res => {
@@ -113,34 +114,34 @@ export default function AdminPanel() {
       const headers = { 'Authorization': `Bearer ${token}` };
       
       // Load stats
-      const statsRes = await fetch('/api/stats');
+      const statsRes = await fetch(apiUrl('/api/stats'));
       if (statsRes.ok) setStats(await statsRes.json());
 
       // Load milestones
-      const milestonesRes = await fetch('/api/milestones');
+      const milestonesRes = await fetch(apiUrl('/api/milestones'));
       if (milestonesRes.ok) setMilestones(await milestonesRes.json());
 
       // Load projects
-      const projectsRes = await fetch('/api/projects');
+      const projectsRes = await fetch(apiUrl('/api/projects'));
       if (projectsRes.ok) setProjects(await projectsRes.json());
 
       // Load live apps
-      const liveAppsRes = await fetch('/api/live-apps');
+      const liveAppsRes = await fetch(apiUrl('/api/live-apps'));
       if (liveAppsRes.ok) setLiveApps(await liveAppsRes.json());
 
       // Load technologies
-      const techRes = await fetch('/api/technologies');
+      const techRes = await fetch(apiUrl('/api/technologies'));
       if (techRes.ok) setTechnologies(await techRes.json());
 
       // Load socials
-      const socialsRes = await fetch('/api/socials');
+      const socialsRes = await fetch(apiUrl('/api/socials'));
       if (socialsRes.ok) {
         const data = await socialsRes.json();
         setSocialsForm(data);
       }
 
       // Load detected build folders
-      const foldersRes = await fetch('/api/projects/detect-folders', { headers });
+      const foldersRes = await fetch(apiUrl('/api/projects/detect-folders'), { headers });
       if (foldersRes.ok) setDetectedFolders(await foldersRes.json());
     } catch (err) {
       console.error('Error loading admin dashboard data:', err);
@@ -151,7 +152,7 @@ export default function AdminPanel() {
     e.preventDefault();
     setLoginError('');
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password })
@@ -184,7 +185,7 @@ export default function AdminPanel() {
     const stat = stats[index];
     setLoading(true);
     try {
-      const res = await fetch(`/api/stats/${id}`, {
+      const res = await fetch(apiUrl(`/api/stats/${id}`), {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -220,7 +221,7 @@ export default function AdminPanel() {
   const handleSaveMilestone = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const url = isEditingMilestone ? `/api/milestones/${milestoneForm.id}` : '/api/milestones';
+    const url = apiUrl(isEditingMilestone ? `/api/milestones/${milestoneForm.id}` : '/api/milestones');
     const method = isEditingMilestone ? 'PUT' : 'POST';
 
     try {
@@ -265,7 +266,7 @@ export default function AdminPanel() {
     if (!confirm('Are you sure you want to delete this timeline milestone?')) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/milestones/${id}`, {
+      const res = await fetch(apiUrl(`/api/milestones/${id}`), {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -308,7 +309,7 @@ export default function AdminPanel() {
       formData.append('download_file', downloadFile);
     }
 
-    const url = isEditingProject ? `/api/projects/${projectForm.id}` : '/api/projects';
+    const url = apiUrl(isEditingProject ? `/api/projects/${projectForm.id}` : '/api/projects');
     const method = isEditingProject ? 'PUT' : 'POST';
 
     try {
@@ -355,7 +356,7 @@ export default function AdminPanel() {
     if (!confirm('Are you sure you want to delete this project metadata? This will NOT delete any folders in public/projects/.')) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/projects/${id}`, {
+      const res = await fetch(apiUrl(`/api/projects/${id}`), {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -400,7 +401,7 @@ export default function AdminPanel() {
       return;
     }
     setLoading(true);
-    const url = isEditingLiveApp ? `/api/live-apps/${liveAppForm.id}` : '/api/live-apps';
+    const url = apiUrl(isEditingLiveApp ? `/api/live-apps/${liveAppForm.id}` : '/api/live-apps');
     const method = isEditingLiveApp ? 'PUT' : 'POST';
     try {
       const res = await fetch(url, {
@@ -433,7 +434,7 @@ export default function AdminPanel() {
     if (!confirm('Delete this live app?')) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/live-apps/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(apiUrl(`/api/live-apps/${id}`), { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) { showStatus('Live app deleted'); loadAllData(); }
       else showStatus('Failed to delete live app', 'error');
     } catch { showStatus('Network error', 'error'); }
@@ -444,7 +445,7 @@ export default function AdminPanel() {
   const handleSaveTech = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const url = isEditingTech ? `/api/technologies/${techForm.id}` : '/api/technologies';
+    const url = apiUrl(isEditingTech ? `/api/technologies/${techForm.id}` : '/api/technologies');
     const method = isEditingTech ? 'PUT' : 'POST';
     try {
       const res = await fetch(url, {
@@ -480,7 +481,7 @@ export default function AdminPanel() {
     if (!confirm('Delete this technology item?')) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/technologies/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      const res = await fetch(apiUrl(`/api/technologies/${id}`), { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
       if (res.ok) { showStatus('Technology deleted'); loadAllData(); }
       else showStatus('Failed to delete technology', 'error');
     } catch { showStatus('Network error', 'error'); }
@@ -502,7 +503,7 @@ export default function AdminPanel() {
     }
 
     try {
-      const res = await fetch('/api/socials', {
+      const res = await fetch(apiUrl('/api/socials'), {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}`

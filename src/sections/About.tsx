@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { apiUrl } from '../config/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,9 +30,9 @@ export default function About() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/stats').then(res => res.ok ? res.json() : defaultStats),
-      fetch('/api/milestones?type=milestone').then(res => res.ok ? res.json() : defaultMilestones),
-      fetch('/api/milestones?type=experience').then(res => res.ok ? res.json() : []),
+      fetch(apiUrl('/api/stats')).then(res => res.ok ? res.json() : defaultStats),
+      fetch(apiUrl('/api/milestones?type=milestone')).then(res => res.ok ? res.json() : defaultMilestones),
+      fetch(apiUrl('/api/milestones?type=experience')).then(res => res.ok ? res.json() : []),
     ])
       .then(([statsData, milestonesData, experiencesData]) => {
         setStats(statsData && statsData.length > 0 ? statsData : defaultStats);

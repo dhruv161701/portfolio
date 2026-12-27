@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: portfolio-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ENDPOINT_R2
+        sync: false
+      - key: ACCESSKEY_ID
+        sync: false
+      - key: SECRETE_ACCESS_KEY
+        sync: false
+      - key: COUDFLARE_PUBLIC_DEVELOPMENT_URL
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false

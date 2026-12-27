@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Magnetic from '../components/Magnetic';
+import { apiUrl } from '../config/api';
 
 interface Tech {
   id?: string;
@@ -27,7 +28,7 @@ export default function Engineering() {
   const [techs, setTechs] = useState<Tech[]>(defaultTechs);
 
   useEffect(() => {
-    fetch('/api/technologies')
+    fetch(apiUrl('/api/technologies'))
       .then(res => res.ok ? res.json() : defaultTechs)
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {

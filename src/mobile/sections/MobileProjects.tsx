@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ExternalLink, Download, Smartphone, Code } from 'lucide-react';
 import { parseTechStack } from '../utils/parseTechStack';
+import { apiUrl } from '../../config/api';
 
 const GithubIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
@@ -48,7 +49,7 @@ export default function MobileProjects() {
   const [projects, setProjects] = useState<any[]>(defaultProjects);
 
   useEffect(() => {
-    fetch('/api/projects')
+    fetch(apiUrl('/api/projects'))
       .then(res => res.ok ? res.json() : defaultProjects)
       .then(data => {
         const filtered = Array.isArray(data)

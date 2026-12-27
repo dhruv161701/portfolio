@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { GraduationCap, Briefcase } from 'lucide-react';
+import { apiUrl } from '../../config/api';
 
 const defaultEducation = [
   {
@@ -31,8 +32,8 @@ export default function MobileTimeline() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/milestones?type=milestone').then(res => res.ok ? res.json() : []),
-      fetch('/api/milestones?type=experience').then(res => res.ok ? res.json() : []),
+      fetch(apiUrl('/api/milestones?type=milestone')).then(res => res.ok ? res.json() : []),
+      fetch(apiUrl('/api/milestones?type=experience')).then(res => res.ok ? res.json() : []),
     ])
       .then(([eduData, expData]) => {
         setEducation(Array.isArray(eduData) && eduData.length > 0 ? eduData : defaultEducation);

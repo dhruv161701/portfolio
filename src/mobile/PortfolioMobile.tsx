@@ -8,12 +8,13 @@ import MobileProjects from './sections/MobileProjects';
 import MobileLiveApps from './sections/MobileLiveApps';
 import MobileEngineering from './sections/MobileEngineering';
 import MobileFooter from './sections/MobileFooter';
+import { apiUrl } from '../config/api';
 
 export default function PortfolioMobile() {
   const [resumeUrl, setResumeUrl] = useState<string>('');
 
   useEffect(() => {
-    fetch('/api/socials')
+    fetch(apiUrl('/api/socials'))
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data && data.resume) {

@@ -14,8 +14,26 @@ const fs = require('fs');
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const PORT = process.env.PORT || 5000;
-const JWT_SECRET = process.env.JWT_SECRET || 'jwt_default_secret_key_84920';
+
+app.disable('x-powered-by');
+
+// Validate required environment variables at startup (never log secret values)
+const requiredEnvVars = [
+  'SUPABASE_URL',
+  'SUPABASE_SECRET_KEY',
+  'JWT_SECRET',
+  'ADMIN_PASSWORD',
+];
+const missingEnvVars = requiredEnvVars.filter((key) => !process.env[key] || !String(process.env[key]).trim());
+if (missingEnvVars.length > 0) {
+  console.error(`[Startup] Missing required environment variables: ${missingEnvVars.join(', ')}`);
+  console.error('[Startup] Configure them in backend/.env (local) or your hosting environment (Render) and restart.');
+  process.exit(1);
+}
+
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Initialize Supabase Client with WebSocket transport option for Node environment compatibility
 const ws = require('ws');
@@ -111,29 +129,84 @@ const uploadAsset = async (storagePath, buffer, contentType) => {
   return supabase.storage.from('portfolio-assets').getPublicUrl(storagePath).data.publicUrl;
 };
 
-// Enable CORS and Body Parsing with increased payload limits
-app.use(cors());
-app.use(express.json({ limit: '500mb' }));
-app.use(express.urlencoded({ limit: '500mb', extended: true }));
+// Helper to return safe error responses without leaking internals in production
+const handleServerError = (res, err, context = 'Server') => {
+  console.error(`[${context}] Error:`, err?.message || err);
+  const message = IS_PRODUCTION ? 'Internal server error' : (err?.message || 'Internal server error');
+  return res.status(500).json({ error: message });
+};
+
+// Slug validation to prevent path traversal on public/projects/
+const SLUG_REGEX = /^[a-z0-9][a-z0-9-_]*$/i;
+const isValidSlug = (slug) => typeof slug === 'string' && SLUG_REGEX.test(slug);
+
+// CORS configuration: restrict browser origins in production while allowing local dev and non-browser health checks
+const defaultAllowedOrigins = [
+  'https://dhruvjaviya.dev',
+  'https://www.dhruvjaviya.dev',
+  ...(IS_PRODUCTION ? [] : [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:4173',
+    'http://localhost:5000',
+  ]),
+];
+const envAllowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const allowedOrigins = new Set([...defaultAllowedOrigins, ...envAllowedOrigins]);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests without an Origin header (curl, Render health checks, server-to-server)
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.has(normalized)) return callback(null, true);
+    return callback(new Error('Origin not allowed by CORS policy'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// Keep JSON/URL-encoded body limits reasonable; large binaries go through Multer multipart/form-data
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Validate uploaded file extensions/types while preserving all supported formats
+const ALLOWED_UPLOAD_EXTENSIONS = {
+  thumbnail: new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif']),
+  resume_file: new Set(['.pdf']),
+  download_file: new Set(['.apk', '.aab', '.exe', '.msi', '.dmg', '.deb', '.zip']),
+};
+
+const uploadFileFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const allowed = ALLOWED_UPLOAD_EXTENSIONS[file.fieldname];
+  if (!allowed) return cb(null, true);
+  if (file.fieldname === 'thumbnail' && file.mimetype && file.mimetype.startsWith('image/')) {
+    return cb(null, true);
+  }
+  if (allowed.has(ext)) {
+    return cb(null, true);
+  }
+  return cb(new Error(`Invalid file type "${ext || file.mimetype}" for ${file.fieldname}.`));
+};
 
 // Set up Multer memory storage with 500MB limit per file (supports APK / EXE binaries)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 1024 * 1024 * 500 }, // 500MB per file
+  fileFilter: uploadFileFilter,
 });
 
 // Admin Password Hashing Setup
 let adminPasswordHash = '';
 const initAuth = async () => {
-  try {
-    const rawPass = process.env.ADMIN_PASSWORD;
-    adminPasswordHash = await bcrypt.hash(rawPass, 10);
-    console.log('[Auth] Admin password hashed successfully.');
-  } catch (err) {
-    console.error('[Auth] Error hashing admin password:', err);
-  }
+  const rawPass = process.env.ADMIN_PASSWORD;
+  adminPasswordHash = await bcrypt.hash(rawPass, 10);
+  console.log('[Auth] Admin password hashed successfully.');
 };
-initAuth();
 
 // Initialize Supabase Storage Bucket if needed
 const initBucket = async () => {
@@ -145,7 +218,7 @@ const initBucket = async () => {
     if (!exists) {
       const { error: createError } = await supabase.storage.createBucket('portfolio-assets', {
         public: true,
-        fileSizeLimit: 1024 * 1024 * 10,
+        fileSizeLimit: 1024 * 1024 * 50,
       });
       if (createError) throw createError;
       console.log('[Storage] Public bucket "portfolio-assets" created successfully.');
@@ -158,7 +231,6 @@ const initBucket = async () => {
     console.log('[Storage] Info/Warning on bucket init (usually safe if already exists):', err.message);
   }
 };
-initBucket();
 
 // Ensure public/projects/ exists in workspace root
 const projectsDir = path.join(__dirname, '../public/projects');
@@ -170,12 +242,27 @@ app.use('/projects', express.static(projectsDir));
 // SPA Fallback Router for nested projects client-side routing
 app.get('/projects/:slug/*', (req, res, next) => {
   const { slug } = req.params;
-  const projectIndex = path.join(projectsDir, slug, 'index.html');
+  if (!isValidSlug(slug)) {
+    return res.status(400).json({ error: 'Invalid project slug.' });
+  }
+  const projectIndex = path.resolve(projectsDir, slug, 'index.html');
+  if (!projectIndex.startsWith(path.resolve(projectsDir) + path.sep)) {
+    return res.status(400).json({ error: 'Invalid project path.' });
+  }
   if (fs.existsSync(projectIndex)) {
     res.sendFile(projectIndex);
   } else {
     next();
   }
+});
+
+// Health Check Endpoint (for Render and uptime monitoring)
+app.get('/api/health', (req, res) => {
+  return res.json({
+    status: 'ok',
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Authentication Middleware
@@ -505,12 +592,18 @@ app.post(
     if (!name || !slug) {
       return res.status(400).json({ error: 'Project name and slug are required.' });
     }
+    if (!isValidSlug(slug)) {
+      return res.status(400).json({ error: 'Invalid project slug. Use letters, numbers, hyphens, or underscores only.' });
+    }
 
     try {
       // Ensure build folder exists in public/projects/ for website type
       const isWebsite = !project_type || project_type === 'website';
       if (isWebsite && slug) {
-        const folderPath = path.join(projectsDir, slug);
+        const folderPath = path.resolve(projectsDir, slug);
+        if (!folderPath.startsWith(path.resolve(projectsDir) + path.sep)) {
+          return res.status(400).json({ error: 'Invalid project path.' });
+        }
         if (!fs.existsSync(folderPath)) {
           fs.mkdirSync(folderPath, { recursive: true });
         }
@@ -631,11 +724,17 @@ app.put(
 
       // Ensure build folder exists if it was modified for website type
       const currentSlug = slug || project.slug;
+      if (!isValidSlug(currentSlug)) {
+        return res.status(400).json({ error: 'Invalid project slug. Use letters, numbers, hyphens, or underscores only.' });
+      }
       const currentType = project_type || project.backend_api_url || 'website';
       const isWebsite = currentType === 'website';
       
       if (isWebsite && currentSlug) {
-        const folderPath = path.join(projectsDir, currentSlug);
+        const folderPath = path.resolve(projectsDir, currentSlug);
+        if (!folderPath.startsWith(path.resolve(projectsDir) + path.sep)) {
+          return res.status(400).json({ error: 'Invalid project path.' });
+        }
         if (!fs.existsSync(folderPath)) {
           fs.mkdirSync(folderPath, { recursive: true });
         }
@@ -899,18 +998,27 @@ app.delete('/api/technologies/:id', requireAuth, async (req, res) => {
   }
 });
 
-// Serve frontend build static files in production
+// Serve frontend build static files in production (when dist/ exists alongside backend/)
 const portfolioDist = path.join(__dirname, '../dist');
 if (fs.existsSync(portfolioDist)) {
   app.use(express.static(portfolioDist));
-  app.get('*', (req, res) => {
-    if (!req.path.startsWith('/api') && !req.path.startsWith('/projects')) {
-      res.sendFile(path.join(portfolioDist, 'index.html'));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/projects')) {
+      return next();
     }
+    return res.sendFile(path.join(portfolioDist, 'index.html'));
   });
 }
 
-// Global Express Error Handler for Multer & file upload errors
+// 404 handler for unmatched API / route requests (prevents hanging requests)
+app.use((req, res) => {
+  if (req.path.startsWith('/api')) {
+    return res.status(404).json({ error: 'API endpoint not found.' });
+  }
+  return res.status(404).send('Not found');
+});
+
+// Global Express Error Handler for Multer, CORS & file upload errors
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
@@ -918,13 +1026,47 @@ app.use((err, req, res, next) => {
     }
     return res.status(400).json({ error: `Upload error: ${err.message}` });
   }
+  if (err && err.message === 'Origin not allowed by CORS policy') {
+    return res.status(403).json({ error: err.message });
+  }
+  if (err && typeof err.message === 'string' && err.message.startsWith('Invalid file type')) {
+    return res.status(400).json({ error: err.message });
+  }
   if (err) {
-    return res.status(500).json({ error: err.message || 'Internal server error' });
+    return handleServerError(res, err, 'Express');
   }
   next();
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`[Server] Portfolio backend running on port ${PORT}`);
+// Process-level safety handlers
+process.on('unhandledRejection', (reason) => {
+  console.error('[Process] Unhandled Promise Rejection:', reason);
 });
+process.on('uncaughtException', (err) => {
+  console.error('[Process] Uncaught Exception:', err);
+  process.exit(1);
+});
+
+// Initialize auth hash & storage bucket before accepting HTTP requests (avoids startup race conditions)
+const startServer = async () => {
+  try {
+    await initAuth();
+    await initBucket();
+
+    const server = app.listen(PORT, () => {
+      console.log(`[Server] Portfolio backend running on port ${PORT} (${IS_PRODUCTION ? 'production' : 'development'})`);
+    });
+
+    const shutdown = (signal) => {
+      console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+      server.close(() => process.exit(0));
+    };
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+  } catch (err) {
+    console.error('[Startup] Failed to start server:', err?.message || err);
+    process.exit(1);
+  }
+};
+
+startServer();

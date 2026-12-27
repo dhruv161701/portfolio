@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Award, BarChart2 } from 'lucide-react';
+import { apiUrl } from '../../config/api';
 
 const defaultStats = [
   { key: 'years_code', value: 5, suffix: '+', label: 'YEARS WRITING CODE' },
@@ -12,7 +13,7 @@ export default function MobileAbout() {
   const [stats, setStats] = useState<any[]>(defaultStats);
 
   useEffect(() => {
-    fetch('/api/stats')
+    fetch(apiUrl('/api/stats'))
       .then(res => res.ok ? res.json() : defaultStats)
       .then(statsData => {
         if (Array.isArray(statsData) && statsData.length > 0) {
